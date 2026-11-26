@@ -1,11 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
+import axios from 'axios'
 
 function App() {
   const [count, setCount] = useState(0)
+
+  const get_data = async () => {
+    const response = await axios.get('/api');
+    console.log(response.data);
+  }
+
+  useEffect(() => {
+    get_data();
+  }, [count])
 
   return (
     <>
