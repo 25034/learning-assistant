@@ -1,33 +1,33 @@
 FROM node:24 AS base
 WORKDIR /app
 
-FROM base as server-dev
+FROM base AS server-dev
 COPY server/package*.json ./
 RUN npm ci
 COPY server/ .
 EXPOSE 3000
 CMD ["npx", "tsx", "watch", "src/index.ts"]
 
-FROM base as client-dev
+FROM base AS client-dev
 COPY client/package*.json ./
 RUN npm ci
 COPY client/ .
 EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
-FROM base as client-build
+FROM base AS client-build
 COPY client/package*.json ./
 RUN npm ci
 COPY client/ .
 RUN npm run build
 
-FROM base as server-build
+FROM base AS server-build
 COPY server/package*.json ./
 RUN npm ci
 COPY server/ .
 RUN npm run build
 
-FROM base as server-deps
+FROM base AS server-deps
 COPY backend/package*.json ./
 RUN npm ci --omit=dev
 
