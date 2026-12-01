@@ -1,6 +1,8 @@
 import { Router, type Request, type Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth.ts';
 import { registerUser, verifyCredentials } from '../services/authService.ts';
+import { validate } from '../middleware/validate.ts';
+import { loginSchema, registerSchema, type AuthInput } from '../types/authSchema.ts';
 
 export const authRouter = Router();
 
@@ -17,12 +19,8 @@ function establishSession(req: Request, userId: string): Promise<void> {
   });
 }
 
-authRouter.post('/login', async (req: Request, res: Response) => {
-  const { username, password } = req.body;
-
-  if (typeof username !== 'string' || typeof password !== 'string') {
-    return res.status(400).json({ error: 'Provide a valid username and password' });
-  }
+authRouter.post('/login', validate(loginSchema), async (req: Request, res: Response) => {
+  const { username, password } = req.body as AuthInput;
 
   try {
     const user = await verifyCredentials(username, password);
@@ -38,12 +36,8 @@ authRouter.post('/login', async (req: Request, res: Response) => {
   }
 });
 
-authRouter.post('/register', async (req: Request, res: Response) => {
-  const { username, password } = req.body;
-
-  if (typeof username !== 'string' || typeof password !== 'string') {
-    return res.status(400).json({ error: 'Provide a valid username and password' });
-  }
+authRouter.post('/register', validate(registerSchema), async (req: Request, res: Response) => {
+  const { username, password } = req.body as AuthInput;
 
   try {
     const user = await registerUser(username, password);
