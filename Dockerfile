@@ -28,7 +28,7 @@ COPY server/ .
 RUN npm run build
 
 FROM base AS server-deps
-COPY backend/package*.json ./
+COPY server/package*.json ./
 RUN npm ci --omit=dev
 
 FROM node:24-slim AS final
