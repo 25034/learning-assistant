@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth.ts';
-import { registerUser, verifyCredentials } from '../services/authService.ts';
+import { getUsername, registerUser, verifyCredentials } from '../services/authService.ts';
 import { validate } from '../middleware/validate.ts';
 import { loginSchema, registerSchema, type AuthInput } from '../types/authSchema.ts';
 
@@ -65,6 +65,16 @@ authRouter.post('/logout', requireAuth, (req: Request, res: Response) => {
   });
 });
 
-authRouter.get('/me', requireAuth, (req: Request, res: Response) => {
-  res.json({ userId: req.session.userId });
+authRouter.get('/me', requireAuth, async (req: Request, res: Response) => {
+  const userId = req.session.userId;
+  if (!userId) {
+    return res.status(401).json({ error: 'Unauthorized' })
+  }
+  try {
+    const username = await getUsername(userId);
+    return res.status(200).json(username)
+  } catch (err) {
+    console.error('Username fetch error:', err);
+    return res.status(500).json({ error: 'Could not fetch username' });
+  }
 });

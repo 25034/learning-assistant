@@ -64,3 +64,17 @@ export async function registerUser(
 
   return user;
 }
+
+export async function getUsername(userId: string): Promise<{ username: string } | null> {
+  const result = await pool.query<{ username: string }>(
+    'SELECT username FROM users WHERE id = $1',
+    [userId]
+  );
+  const user = result.rows[0];
+
+  if (!user) {
+    return null;
+  }
+
+  return { username: user.username }
+}

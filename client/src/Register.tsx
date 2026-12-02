@@ -37,6 +37,7 @@ export function Register() {
 
   return (
     <>
+      <h1 className="text-red-500">REGISTER</h1>
       <form onSubmit={handleSubmit} className="">
 
         {error && (
