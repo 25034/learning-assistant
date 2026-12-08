@@ -3,14 +3,16 @@ import { requireAuth } from '../middleware/requireAuth.ts';
 import { getUsername, registerUser, verifyCredentials } from '../services/authService.ts';
 import { validate } from '../middleware/validate.ts';
 import { loginSchema, registerSchema, type AuthInput } from '../types/authSchema.ts';
+import type { Role } from '../middleware/requireRole.ts';
 
 export const authRouter = Router();
 
-function establishSession(req: Request, userId: string): Promise<void> {
+function establishSession(req: Request, user: {id: string, role: Role}): Promise<void> {
   return new Promise((resolve, reject) => {
     req.session.regenerate((err) => {
       if (err) return reject(err);
-      req.session.userId = userId;
+      req.session.userId = user.id;
+      req.session.role = user.role;
       req.session.save((saveErr) => {
         if (saveErr) return reject(saveErr);
         resolve();
@@ -28,7 +30,7 @@ authRouter.post('/login', validate(loginSchema), async (req: Request, res: Respo
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    await establishSession(req, user.id);
+    await establishSession(req, user);
     return res.json({ message: 'Logged in', userId: user.id });
   } catch (err) {
     console.error('Login error:', err);
@@ -45,7 +47,7 @@ authRouter.post('/register', validate(registerSchema), async (req: Request, res:
       return res.status(409).json({ error: 'Username is already registered' });
     }
 
-    await establishSession(req, user.id);
+    await establishSession(req, user);
     return res.status(201).json({
       message: 'Account created',
       user: { id: user.id, username: user.username },

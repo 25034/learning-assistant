@@ -6,6 +6,8 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { Login } from './Login.tsx'
 import { Register } from './Register.tsx'
 import { Me } from './Me.tsx'
+import { Logout } from './Logout.tsx'
+import { Panel } from './Panel.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -14,6 +16,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path='/' element={<App />} />
         <Route path='login' element={<Login />} />
         <Route path='register' element={<Register />} />
+        <Route path='logout' element={<Logout />} />
+        <Route path='panel' element={<Panel />} />
         <Route path='me' element={<Me />} />
       </Routes>
     </BrowserRouter>

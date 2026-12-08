@@ -1,9 +1,15 @@
 import bcrypt from 'bcrypt';
 import { pool } from '../config/db.ts';
+import type { Role } from '../middleware/requireRole.ts';
 
 export interface User {
   id: string;
   username: string;
+  role: Role;
+}
+
+interface UserDb extends User {
+  password_hash: string;
 }
 
 const SALT_ROUNDS = 12;
@@ -15,12 +21,8 @@ export async function verifyCredentials(
 ): Promise<User | null> {
   const normalizedUsername = username.toLowerCase().trim();
 
-  const result = await pool.query<{
-    id: string;
-    username: string;
-    password_hash: string;
-  }>(
-    'SELECT id, username, password_hash FROM users WHERE username = $1',
+  const result = await pool.query<UserDb>(
+    'SELECT id, username, role, password_hash FROM users WHERE username = $1',
     [normalizedUsername]
   );
 
@@ -32,7 +34,7 @@ export async function verifyCredentials(
     return null;
   }
 
-  return { id: user.id, username: user.username };
+  return { id: user.id, username: user.username, role: user.role };
 }
 
 export async function registerUser(

@@ -12,6 +12,7 @@ CREATE COLLATION case_insensitive (
 CREATE TABLE topics (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name text COLLATE case_insensitive NOT NULL UNIQUE,
+  is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -55,6 +56,7 @@ CREATE TABLE users (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   username text COLLATE case_insensitive NOT NULL UNIQUE,
   password_hash text,
+  role text NOT NULL DEFAULT 'user',
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
