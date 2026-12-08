@@ -17,8 +17,12 @@ createRoot(document.getElementById('root')!).render(
         <Route path='login' element={<Login />} />
         <Route path='register' element={<Register />} />
         <Route path='logout' element={<Logout />} />
-        <Route path='panel' element={<Panel />} />
         <Route path='me' element={<Me />} />
+
+        <Route path='admin'>
+          <Route path='panel' element={<Panel />} />
+        </Route>
+
       </Routes>
     </BrowserRouter>
   </StrictMode>,

@@ -7,6 +7,11 @@ export function Logout() {
   }
 
   return (
-    <button onClick={handleLogout} className="text-red-500">Logout</button>
+    <button
+      onClick={handleLogout}
+      className="px-3 py-1.5 text-sm rounded border border-violet-400/50 text-violet-400 hover:bg-violet-400/10 transition cursor-pointer"
+    >
+      Logout
+    </button>
   )
 }

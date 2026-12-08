@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from "react";
+import { Input } from "./Input";
 import axios from "axios";
 
 export function Login() {
@@ -11,7 +12,6 @@ export function Login() {
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     setError(null);
-
     setLoading(true);
 
     try {
@@ -20,52 +20,61 @@ export function Login() {
       setResult(JSON.stringify(result.data));
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        setError(JSON.stringify(err.response.data));
+        setError(JSON.stringify(err.response?.data));
       } else {
-        setError("Error")
+        setError("Error");
       }
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <>
-      <h1 className="text-red-500">LOGIN</h1>
-      <form onSubmit={handleSubmit} className="">
+    <div className="w-full max-w-md mx-auto">
+      <h1 className="text-2xl font-bold text-sky-400 mb-4">Login</h1>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
         {error && (
-          <div className="text-red-500">
+          <p
+          role="alert"
+          className="rounded-md border border-red-500 bg-red-950 px-3 py-2 text-sm text-red-200">
             {error}
-          </div>
+          </p>
         )}
 
-        <label htmlFor="username">Username</label>
-        <input
+        <Input
+          label="Username"
           id="username"
           type="text"
           required
           value={username}
           onChange={(e) => setUsername(e.target.value)}
+          className="px-3 py-2 rounded bg-slate-900 border border-slate-200/20 text-slate-200 focus:outline-none focus:border-sky-400"
         />
 
-        <label htmlFor="password">Password</label>
-        <input
+        <Input
+          label="Password"
           id="password"
           type="password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          className="px-3 py-2 rounded bg-slate-900 border border-slate-200/20 text-slate-200 focus:outline-none focus:border-sky-400"
         />
 
-        <button type="submit" disabled={loading}>
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-2 rounded-md bg-sky-400 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"        >
           {loading ? "Logging in..." : "Login"}
         </button>
-
       </form>
 
-      <h1>result: {result}</h1>
-    </>
+      {result && (
+        <p className="mt-4 text-xs text-violet-400 break-all">
+          Result: {result}
+        </p>
+      )}
+    </div>
   );
 }
-

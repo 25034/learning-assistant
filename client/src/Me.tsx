@@ -11,10 +11,10 @@ export function Me() {
       console.log(response.data);
       setUser(response.data.username);
     } catch (err) {
-        if (axios.isAxiosError(err)) {
-	  setError("Unauthorized")
-        }
+      if (axios.isAxiosError(err)) {
+        setError("Unauthorized")
       }
+    }
   }
 
   useEffect(() => {
@@ -22,11 +22,11 @@ export function Me() {
   }, [user])
 
   return (
-    <>
+    <div>
       {error && (
         <h1 className="text-red-500">{error}</h1>
       )}
-      <h1>Hello {user}!</h1>
-    </>
+      <h1 className="text-violet-400">Hello {user}!</h1>
+    </div>
   );
 }
