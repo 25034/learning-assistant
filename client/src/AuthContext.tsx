@@ -26,9 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const { data } = await axios.get<User>("/api/me");
-      console.log(data);
       setUser(data);
-    } catch (err) {
+    } catch {
       setUser(null);
     } finally {
       setLoading(false);

@@ -13,7 +13,6 @@ export function Panel() {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [result, setResult] = useState("");
   const [name, setName] = useState("");
 
   async function getTopics() {
@@ -51,12 +50,12 @@ export function Panel() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
-      <header>
-        <h1>ADMIN PANEL</h1>
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <header className="mb-8 flex items-center justify-between border-b border-slate-800 pb-4">
+        <h1 className="text-xl font-bold tracking-wide text-slate-50">ADMIN PANEL</h1>
         <Link
           to="/"
-          className="text-sm text-sky-400 underline -underline-offset-2 hover:text-sky-300">
+          className="rounded text-sm text-sky-400 underline underline-offset-4 transition-colors hover:text-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">
           Home
         </Link>
       </header>
@@ -64,31 +63,31 @@ export function Panel() {
       {error && (
         <p
           role="alert"
-          className="rounded-md border border-red-500 bg-red-950 px-3 py-2 text-sm text-red-200"
+          className="mb-6 rounded-lg border border-red-500/40 bg-red-950/60 px-4 py-3 text-sm text-red-200"
         >
           {error}
         </p>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-lg border border-slate-700 bg-slate-950 p-4">
-          <div className="mb-3 flex items-center justify-between">
+      <div className="grid gap-6 md:grid-cols-[1fr_18rem]">
+        <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20">
+          <div className="mb-4 flex items-baseline justify-between">
             <h2 className="text-lg font-semibold text-slate-100">Topics</h2>
             <span className="text-xs text-slate-400">{topics.length} total</span>
           </div>
 
           {topics.length === 0 ? (
-            <p className="text-sm text-slate-400">No topics</p>
+            <p className="rounded-lg border border-dashed border-slate-700 px-4 py-8 text-center text-sm text-slate-400">No topics</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex max-h-112 flex-col gap-2 overflow-y-auto pr-1">
               {topics.map((topic) => (
                 <li
                   key={topic.id}
-                  className="flex items-center justify-between rounded-md border border-slate-700 bg-slate-900 px-3 py-2"
+                  className="flex items-center justify-between rounded-lg border border-slate-700/60 bg-slate-800/60 px-3 py-2.5 transition-colors hover:border-slate-600"
                 >
-                  <span className="text-slate-200">{topic.name}</span>
+                  <span className={topic.is_active ? "text-slate-200" : "text-slate-500"}>{topic.name}</span>
                   {!topic.is_active && (
-                    <span className="text-xs text-slate-500">inactive</span>
+                    <span className="rounded-full bg-slate-700/60 px-2 py-0.5 text-xs font-medium text-slate-300 ring-1 ring-slate-600 ring-inset">inactive</span>
                   )}
                 </li>
               ))}
@@ -96,8 +95,8 @@ export function Panel() {
           )}
         </section>
 
-        <section className="h-fit rounded-lg border border-slate-700 bg-slate-950 p-4">
-          <h2 className="mb-3 text-lg font-semibold text-slate-100">Add topic</h2>
+        <section className="order-first self-start rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20 md:order-0">
+          <h2 className="mb-4 text-lg font-semibold text-slate-100">Add topic</h2>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <Input
               label="Topic name"
@@ -111,7 +110,7 @@ export function Panel() {
             <button
               type="submit"
               disabled={loading}
-              className="rounded-md bg-sky-400 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 transition-colors hover:bg-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Creating topic..." : "Add topic"}
             </button>

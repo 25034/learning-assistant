@@ -1,31 +1,14 @@
-import axios from "axios";
-import { useState, useEffect } from "react";
+import { useAuth } from "./AuthContext";
 
 export function Me() {
-  const [user, setUser] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const get_data = async () => {
-    try {
-      const response = await axios.get('/api/me');
-      setUser(response.data.username);
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError("Unauthorized")
-      }
-    }
-  }
-
-  useEffect(() => {
-    get_data();
-  }, [user])
+  const { user } = useAuth();
 
   return (
     <div>
-      {error && (
-        <h1 className="text-red-500">{error}</h1>
+      {!user && (
+        <h1 className="text-sm text-red-400">Unauthorised</h1>
       )}
-      <h1 className="text-violet-400">Hello {user}!</h1>
+      <h1 className="text-xl font-bold text-slate-50">Hello {user.username}</h1>
     </div>
   );
 }

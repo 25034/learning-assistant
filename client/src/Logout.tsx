@@ -1,17 +1,22 @@
-import axios from "axios"
+import { useAuth } from "./AuthContext";
 
 export function Logout() {
+  const { logout } = useAuth();
+
   async function handleLogout() {
-    const response = await axios.post('/api/logout');
-    console.log(response);
+    try {
+      await logout();
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   return (
     <button
       onClick={handleLogout}
-      className="px-3 py-1.5 text-sm rounded border border-violet-400/50 text-violet-400 hover:bg-violet-400/10 transition cursor-pointer"
+      className="cursor-pointer rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 transition-colors hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
     >
       Logout
     </button>
-  )
+  );
 }

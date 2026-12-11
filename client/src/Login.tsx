@@ -1,13 +1,14 @@
 import { useState, type SubmitEvent } from "react";
 import { Input } from "./Input";
 import axios from "axios";
+import { useAuth } from "./AuthContext";
 
 export function Login() {
+  const { login } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState("");
 
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
@@ -15,9 +16,7 @@ export function Login() {
     setLoading(true);
 
     try {
-      const result = await axios.post("/api/login", { username, password });
-      console.log(result);
-      setResult(JSON.stringify(result.data));
+      await login(username, password);
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(JSON.stringify(err.response?.data));
@@ -30,14 +29,14 @@ export function Login() {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto">
-      <h1 className="text-2xl font-bold text-sky-400 mb-4">Login</h1>
+    <div className="w-full">
+      <h1 className="mb-6 text-2xl font-bold tracking-tight text-slate-50">Login</h1>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
         {error && (
           <p
-          role="alert"
-          className="rounded-md border border-red-500 bg-red-950 px-3 py-2 text-sm text-red-200">
+            role="alert"
+            className="rounded-lg border border-red-500/40 bg-red-950/60 px-4 py-3 text-sm text-red-200">
             {error}
           </p>
         )}
@@ -49,7 +48,7 @@ export function Login() {
           required
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="px-3 py-2 rounded bg-slate-900 border border-slate-200/20 text-slate-200 focus:outline-none focus:border-sky-400"
+          autoComplete="username"
         />
 
         <Input
@@ -59,22 +58,18 @@ export function Login() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="px-3 py-2 rounded bg-slate-900 border border-slate-200/20 text-slate-200 focus:outline-none focus:border-sky-400"
+          autoComplete="current-password"
         />
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 rounded-md bg-sky-400 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"        >
+          className="mt-2 rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 transition-colors hover:bg-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+        >
           {loading ? "Logging in..." : "Login"}
         </button>
       </form>
 
-      {result && (
-        <p className="mt-4 text-xs text-violet-400 break-all">
-          Result: {result}
-        </p>
-      )}
     </div>
   );
 }

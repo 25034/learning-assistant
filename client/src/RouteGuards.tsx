@@ -7,7 +7,7 @@ export function ProtectedRoute({ role }: { role?: Role }) {
 
   if (loading) {
     return (
-      <p>Loading...</p>
+      <p className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading...</p>
     );
   }
 
@@ -32,7 +32,7 @@ export function GuestRoute() {
 
   if (loading) {
     return (
-      <p>Loading...</p>
+      <p className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading...</p>
     );
   }
 
