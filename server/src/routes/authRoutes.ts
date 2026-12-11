@@ -1,13 +1,13 @@
 import { Router, type Request, type Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth.ts';
-import { getUsername, registerUser, verifyCredentials } from '../services/authService.ts';
+import { getUserById, registerUser, verifyCredentials } from '../services/authService.ts';
 import { validate } from '../middleware/validate.ts';
 import { loginSchema, registerSchema, type AuthInput } from '../types/authSchema.ts';
 import type { Role } from '../middleware/requireRole.ts';
 
 export const authRouter = Router();
 
-function establishSession(req: Request, user: {id: string, role: Role}): Promise<void> {
+function establishSession(req: Request, user: { id: string, role: Role }): Promise<void> {
   return new Promise((resolve, reject) => {
     req.session.regenerate((err) => {
       if (err) return reject(err);
@@ -70,13 +70,18 @@ authRouter.post('/logout', requireAuth, (req: Request, res: Response) => {
 authRouter.get('/me', requireAuth, async (req: Request, res: Response) => {
   const userId = req.session.userId;
   if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized' })
+    return res.status(401).json({ error: 'Unauthorized' });
   }
+
   try {
-    const username = await getUsername(userId);
-    return res.status(200).json(username)
+    const user = await getUserById(userId);
+    if (!user) {
+      return res.status(401).json({ error: 'Unauthorized ' });
+    }
+    return res.status(200).json(user)
   } catch (err) {
-    console.error('Username fetch error:', err);
-    return res.status(500).json({ error: 'Could not fetch username' });
+    console.error(err);
+    return res.status(500).json({ error: 'Could not fetch user' })
   }
+
 });

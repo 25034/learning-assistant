@@ -55,7 +55,7 @@ export async function registerUser(
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
   const result = await pool.query<User>(
-    'INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username',
+    'INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id, username, role',
     [normalizedUsername, passwordHash]
   );
 
@@ -67,9 +67,9 @@ export async function registerUser(
   return user;
 }
 
-export async function getUsername(userId: string): Promise<{ username: string } | null> {
-  const result = await pool.query<{ username: string }>(
-    'SELECT username FROM users WHERE id = $1',
+export async function getUserById(userId: string): Promise<User | null> {
+  const result = await pool.query<User>(
+    'SELECT id, username, role FROM users WHERE id = $1',
     [userId]
   );
   const user = result.rows[0];
@@ -78,5 +78,5 @@ export async function getUsername(userId: string): Promise<{ username: string } 
     return null;
   }
 
-  return { username: user.username }
+  return user ?? null;
 }

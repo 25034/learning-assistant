@@ -23,7 +23,6 @@ export function Register() {
 
     try {
       const result = await axios.post("/api/register", { username, password });
-      console.log(result);
       setResult(JSON.stringify(result.data));
     } catch (err) {
       if (axios.isAxiosError(err)) {

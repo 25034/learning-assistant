@@ -8,7 +8,6 @@ export function Me() {
   const get_data = async () => {
     try {
       const response = await axios.get('/api/me');
-      console.log(response.data);
       setUser(response.data.username);
     } catch (err) {
       if (axios.isAxiosError(err)) {
