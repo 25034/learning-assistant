@@ -1,6 +1,7 @@
 import axios from "axios"
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Input } from "./Input";
+import { Link } from "react-router";
 
 interface Topic {
   id: string;
@@ -50,14 +51,15 @@ export function Panel() {
   }
 
   return (
-    <div>
-      <h1>ADMIN PANEL</h1>
-
-      <ul>
-        {topics.map((topic) => (
-          <li key={topic.id}>{topic.name}</li>
-        ))}
-      </ul>
+    <div className="mx-auto max-w-3xl p-6">
+      <header>
+        <h1>ADMIN PANEL</h1>
+        <Link
+          to="/"
+          className="text-sm text-sky-400 underline -underline-offset-2 hover:text-sky-300">
+          Home
+        </Link>
+      </header>
 
       {error && (
         <p
@@ -68,26 +70,54 @@ export function Panel() {
         </p>
       )}
 
-      <form onSubmit={handleSubmit}>
-        <Input
-          label="Topic Name"
-          id="name"
-          type="text"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className=""
-        />
+      <div className="grid gap-6 md:grid-cols-2">
+        <section className="rounded-lg border border-slate-700 bg-slate-950 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-slate-100">Topics</h2>
+            <span className="text-xs text-slate-400">{topics.length} total</span>
+          </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className=""
-        >
-          {loading ? "Creating topic..." : "Add topic"}
-        </button>
-      </form>
+          {topics.length === 0 ? (
+            <p className="text-sm text-slate-400">No topics</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {topics.map((topic) => (
+                <li
+                  key={topic.id}
+                  className="flex items-center justify-between rounded-md border border-slate-700 bg-slate-900 px-3 py-2"
+                >
+                  <span className="text-slate-200">{topic.name}</span>
+                  {!topic.is_active && (
+                    <span className="text-xs text-slate-500">inactive</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
+        <section className="h-fit rounded-lg border border-slate-700 bg-slate-950 p-4">
+          <h2 className="mb-3 text-lg font-semibold text-slate-100">Add topic</h2>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Input
+              label="Topic name"
+              id="name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-md bg-sky-400 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? "Creating topic..." : "Add topic"}
+            </button>
+          </form>
+        </section>
+      </div>
     </div>
-  )
+  );
 }
