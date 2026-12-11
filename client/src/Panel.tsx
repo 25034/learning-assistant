@@ -2,6 +2,7 @@ import axios from "axios"
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Input } from "./Input";
 import { Link } from "react-router";
+import { getErrorMessage } from "./getErrorMessage";
 
 interface Topic {
   id: string;
@@ -39,11 +40,7 @@ export function Panel() {
       setTopics((prev) => [...prev, response.data.topic]);
       setName("");
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(JSON.stringify(err.response?.data));
-      } else {
-        setError("Error");
-      }
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Input } from "./Input";
-import axios from "axios";
 import { useAuth } from "./AuthContext";
+import { getErrorMessage } from "./getErrorMessage";
 
 export function Register() {
   const { register } = useAuth();
@@ -25,11 +25,7 @@ export function Register() {
     try {
       await register(username, password);
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(JSON.stringify(err.response?.data));
-      } else {
-        setError("Error");
-      }
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
