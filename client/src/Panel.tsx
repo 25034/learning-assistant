@@ -31,14 +31,13 @@ export function Panel() {
 
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
-    setError(null);
-
     setLoading(true);
 
     try {
       const response = await axios.post<{ message: string; topic: Topic }>("/api/admin/topics", { name });
       setTopics((prev) => [...prev, response.data.topic]);
       setName("");
+      setError(null);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -109,7 +108,7 @@ export function Panel() {
               disabled={loading}
               className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 transition-colors hover:bg-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "Creating topic..." : "Add topic"}
+              Add topic
             </button>
           </form>
         </section>
