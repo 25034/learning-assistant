@@ -4,6 +4,7 @@ import { getUserById, registerUser, verifyCredentials } from '../services/authSe
 import { validate } from '../middleware/validate.ts';
 import { loginSchema, registerSchema, type AuthInput } from '../types/authSchema.ts';
 import type { Role } from '../middleware/requireRole.ts';
+import { HttpError } from '../utils/HttpError.ts';
 
 export const authRouter = Router();
 
@@ -21,67 +22,48 @@ function establishSession(req: Request, user: { id: string, role: Role }): Promi
   });
 }
 
+function destroySession(req: Request): Promise<void> {
+  return new Promise((resolve, reject) => {
+    req.session.destroy((err) => (err ? reject(err) : resolve()));
+  })
+}
+
 authRouter.post('/login', validate(loginSchema), async (req: Request, res: Response) => {
   const { username, password } = req.body as AuthInput;
 
-  try {
-    const user = await verifyCredentials(username, password);
-    if (!user) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
-
-    await establishSession(req, user);
-    return res.json({ message: 'Logged in', userId: user.id });
-  } catch (err) {
-    console.error('Login error:', err);
-    return res.status(500).json({ error: 'Session error' });
-  }
+  const user = await verifyCredentials(username, password);
+  await establishSession(req, user);
+  return res.json({ message: 'Logged in', userId: user.id });
 });
 
 authRouter.post('/register', validate(registerSchema), async (req: Request, res: Response) => {
   const { username, password } = req.body as AuthInput;
 
-  try {
-    const user = await registerUser(username, password);
-    if (!user) {
-      return res.status(409).json({ error: 'Username is already registered' });
-    }
+  const user = await registerUser(username, password);
 
-    await establishSession(req, user);
-    return res.status(201).json({
-      message: 'Account created',
-      user: { id: user.id, username: user.username },
-    });
-  } catch (err) {
-    console.error('Registration error:', err);
-    return res.status(500).json({ error: 'Internal server error' });
-  }
+  await establishSession(req, user);
+  return res.status(201).json({
+    message: 'Account created',
+    user: { id: user.id, username: user.username },
+  });
 });
 
-authRouter.post('/logout', requireAuth, (req: Request, res: Response) => {
-  req.session.destroy((err) => {
-    if (err) return res.status(500).json({ error: 'Could not log out' });
-
-    res.clearCookie('connect.sid');
-    return res.json({ message: 'Logged out' });
-  });
+authRouter.post('/logout', requireAuth, async (req: Request, res: Response) => {
+  await destroySession(req);
+  res.clearCookie('connect.sid');
+  res.json({ message: 'Logged out' });
 });
 
 authRouter.get('/me', requireAuth, async (req: Request, res: Response) => {
   const userId = req.session.userId;
   if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized' });
+    throw new HttpError(401, 'Unauthorised');
   }
 
-  try {
-    const user = await getUserById(userId);
-    if (!user) {
-      return res.status(401).json({ error: 'Unauthorized ' });
-    }
-    return res.status(200).json(user)
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: 'Could not fetch user' })
+  const user = await getUserById(userId);
+  if (!user) {
+    throw new HttpError(401, 'Unauthorised');
   }
+  return res.status(200).json(user)
 
 });

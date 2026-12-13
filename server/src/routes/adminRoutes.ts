@@ -12,30 +12,15 @@ adminRouter.get('/', (req: Request, res: Response) => {
 });
 
 adminRouter.get('/topics', async (req: Request, res: Response) => {
-  try {
-    const topics = await listTopics();
-    return res.status(200).json(topics);
-  } catch (err) {
-    console.error('Topic list error:', err);
-    res.status(500).json({ error: 'Could not fetch topics' });
-  }
+  const topics = await listTopics();
+  return res.status(200).json(topics);
 });
 
 adminRouter.post('/topics', validate(createTopicSchema), async (req: Request, res: Response) => {
   const { name } = req.body as TopicInput;
-
-  try {
-    const topic = await createTopic(name);
-    if (!topic) {
-      return res.status(409).json({ error: 'Topic is already registered' });
-    }
-
-    return res.status(201).json({
-      message: 'Topic created',
-      topic
-    });
-  } catch (err) {
-    console.error('Topic creation error:', err);
-    return res.status(500).json({ error: 'Internal server error' });
-  }
+  const topic = await createTopic(name);
+  return res.status(201).json({
+    message: 'Topic created',
+    topic
+  });
 });

@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { pool } from '../config/db.ts';
 import type { Role } from '../middleware/requireRole.ts';
+import { HttpError } from '../utils/HttpError.ts';
 
 export interface User {
   id: string;
@@ -18,7 +19,7 @@ const DUMMY_HASH = '$2b$12$jh6Airl6VBouQrxAFKXUfOxaroE0sIhCuXwR3xgCjogXM1KUn4C1K
 export async function verifyCredentials(
   username: string,
   password: string
-): Promise<User | null> {
+): Promise<User> {
   const normalizedUsername = username.toLowerCase().trim();
 
   const result = await pool.query<UserDb>(
@@ -31,7 +32,7 @@ export async function verifyCredentials(
   const isValid = await bcrypt.compare(password, hashToCompare);
 
   if (!user || !isValid) {
-    return null;
+    throw new HttpError(401, 'Invalid credentials');
   }
 
   return { id: user.id, username: user.username, role: user.role };
@@ -40,7 +41,7 @@ export async function verifyCredentials(
 export async function registerUser(
   username: string,
   password: string
-): Promise<User | null> {
+): Promise<User> {
   const normalizedUsername = username.toLowerCase().trim();
 
   const existingUser = await pool.query(
@@ -49,7 +50,7 @@ export async function registerUser(
   );
 
   if (existingUser.rows.length > 0) {
-    return null; // Username already taken
+    throw new HttpError(409, 'Username already registered');
   }
 
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);

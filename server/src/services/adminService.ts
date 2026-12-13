@@ -1,4 +1,5 @@
 import { pool } from "../config/db.ts"
+import { HttpError } from "../utils/HttpError.ts";
 
 export interface Topic {
   id: string;
@@ -18,6 +19,9 @@ export async function createTopic(
   rawName: string,
 ): Promise<Topic | null> {
   const name = rawName.trim();
+  if (!name) {
+    throw new HttpError(400, 'Name cannot be empty');
+  }
 
   const existingTopic = await pool.query(
     'SELECT id FROM topics WHERE name = $1',
@@ -25,7 +29,7 @@ export async function createTopic(
   );
 
   if (existingTopic.rows.length > 0) {
-    return null;
+    throw new HttpError(409, 'Topic already registered');
   }
 
   const result = await pool.query<Topic>(
