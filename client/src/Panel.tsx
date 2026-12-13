@@ -27,7 +27,22 @@ export function Panel() {
 
   useEffect(() => {
     getTopics();
-  }, [])
+  }, []);
+
+  async function updateTopic(id: string, changes: Partial<Pick<Topic, "name" | "is_active">>) {
+    try {
+      const response = await axios.patch<{ message: string; topic: Topic }>(`/api/admin/topics/${id}`, changes);
+
+      setTopics((prev) =>
+        prev.map((t) =>
+          t.id === id ? response.data.topic : t
+        )
+      );
+
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
 
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();

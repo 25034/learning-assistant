@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { requireRole } from "../middleware/requireRole.ts";
-import { createTopic, listTopics, type Topic } from "../services/adminService.ts";
-import { createTopicSchema, type TopicInput } from "../types/adminSchema.ts";
+import { createTopic, listTopics, updateTopic, type Topic } from "../services/adminService.ts";
+import { createTopicSchema, updateTopicSchema, type TopicInput, type TopicUpdate } from "../types/adminSchema.ts";
 import { validate } from "../middleware/validate.ts";
 
 export const adminRouter = Router();
@@ -24,3 +24,8 @@ adminRouter.post('/topics', validate(createTopicSchema), async (req: Request, re
     topic
   });
 });
+
+adminRouter.patch('/topics/:id', validate(updateTopicSchema), async (req: Request<{ id: string }>, res: Response) => {
+  const topic = await updateTopic(req.params.id, req.body as TopicUpdate);
+  res.status(200).json({ message: 'Topic updated', topic });
+})

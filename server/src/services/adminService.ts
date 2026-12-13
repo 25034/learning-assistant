@@ -1,4 +1,5 @@
 import { pool } from "../config/db.ts"
+import type { TopicUpdate } from "../types/adminSchema.ts";
 import { HttpError } from "../utils/HttpError.ts";
 
 export interface Topic {
@@ -45,3 +46,42 @@ export async function createTopic(
   return topic;
 
 }
+
+export async function updateTopic(
+  id: string,
+  changes: TopicUpdate
+): Promise<Topic> {
+  if (changes.name !== undefined) {
+    const exists = await pool.query(
+      'SELECT id FROM topics WHERE name = $1 AND id <> $2',
+      [changes.name, id]
+    );
+    if (exists.rows.length > 0) {
+      throw new HttpError(409, 'Topic already registered');
+    }
+  }
+
+  const result = await pool.query<Topic>(
+    'UPDATE topics SET name = COALESCE($2, name), is_active = COALESCE($3, is_active) WHERE id = $1 RETURNING id, name, is_active',
+    [id, changes.name ?? null, changes.is_active ?? null]
+  );
+
+  const topic = result.rows[0];
+  if (!topic) {
+    throw new HttpError(404, 'Topic not found');
+  }
+
+  return topic;
+}
+
+
+
+
+
+
+
+
+
+
+
+
