@@ -3,12 +3,9 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Input } from "./Input";
 import { Link } from "react-router";
 import { getErrorMessage } from "./getErrorMessage";
+import { TopicRow, type Topic } from "./TopicRow";
 
-interface Topic {
-  id: string;
-  name: string;
-  is_active: boolean;
-}
+const byName = (a: Topic, b: Topic) => a.name.localeCompare(b.name);
 
 export function Panel() {
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -18,7 +15,7 @@ export function Panel() {
 
   async function getTopics() {
     try {
-      const response = await axios.get('/api/admin/topics');
+      const response = await axios.get<Topic[]>('/api/admin/topics');
       setTopics(response.data);
     } catch (err) {
       console.error(err);
@@ -29,19 +26,8 @@ export function Panel() {
     getTopics();
   }, []);
 
-  async function updateTopic(id: string, changes: Partial<Pick<Topic, "name" | "is_active">>) {
-    try {
-      const response = await axios.patch<{ message: string; topic: Topic }>(`/api/admin/topics/${id}`, changes);
-
-      setTopics((prev) =>
-        prev.map((t) =>
-          t.id === id ? response.data.topic : t
-        )
-      );
-
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
+  function handleUpdated(updated: Topic) {
+    setTopics((prev) => prev.map((t) => (t.id === updated.id ? updated : t)).sort(byName));
   }
 
   async function handleSubmit(e: SubmitEvent) {
@@ -50,7 +36,7 @@ export function Panel() {
 
     try {
       const response = await axios.post<{ message: string; topic: Topic }>("/api/admin/topics", { name });
-      setTopics((prev) => [...prev, response.data.topic]);
+      setTopics((prev) => [...prev, response.data.topic].sort(byName));
       setName("");
       setError(null);
     } catch (err) {
@@ -92,15 +78,12 @@ export function Panel() {
           ) : (
             <ul className="flex max-h-112 flex-col gap-2 overflow-y-auto pr-1">
               {topics.map((topic) => (
-                <li
+                <TopicRow
                   key={topic.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-700/60 bg-slate-800/60 px-3 py-2.5 transition-colors hover:border-slate-600"
-                >
-                  <span className={topic.is_active ? "text-slate-200" : "text-slate-500"}>{topic.name}</span>
-                  {!topic.is_active && (
-                    <span className="rounded-full bg-slate-700/60 px-2 py-0.5 text-xs font-medium text-slate-300 ring-1 ring-slate-600 ring-inset">inactive</span>
-                  )}
-                </li>
+                  topic={topic}
+                  onUpdated={handleUpdated}
+                  onError={setError}
+                />
               ))}
             </ul>
           )}

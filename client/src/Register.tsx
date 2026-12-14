@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { Input } from "./Input";
 import { useAuth } from "./AuthContext";
 import { getErrorMessage } from "./getErrorMessage";
+import { Link } from "react-router";
 
 export function Register() {
   const { register } = useAuth();
@@ -79,6 +80,10 @@ export function Register() {
         >
           {loading ? "Creating account..." : "Create account"}
         </button>
+
+        <Link to={'/login'} className="rounded text-sm text-sky-400 underline underline-offset-4 transition-colors hover:text-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">
+          Login
+        </Link>
 
       </form>
     </div>
