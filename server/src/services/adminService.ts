@@ -102,7 +102,7 @@ export async function getQuestionsByTopic(
   }
 
   const questionsResult = await pool.query<Question>(
-    'SELECT id, topic_id, prompt, explanation, difficulty, is_active FROM questions WHERE topic_id = $1 ORDER BY id',
+    'SELECT id, topic_id, prompt, explanation, difficulty, is_active FROM questions WHERE topic_id = $1 ORDER BY id DESC',
     [topicId]
   );
 

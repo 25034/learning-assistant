@@ -1,30 +1,42 @@
-import axios from "axios"
+import axios from "axios";
 import { useEffect, useState, type SubmitEvent } from "react";
+import { Link, useSearchParams } from "react-router";
 import { Input } from "./Input";
-import { Link } from "react-router";
 import { getErrorMessage } from "./getErrorMessage";
 import { TopicRow, type Topic } from "./TopicRow";
+import { QuestionList } from "./QuestionList";
 
 const byName = (a: Topic, b: Topic) => a.name.localeCompare(b.name);
 
 export function Panel() {
   const [topics, setTopics] = useState<Topic[]>([]);
+  const [topicsLoaded, setTopicsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const selectedId = searchParams.get("topic");
+  const selectedTopic = topics.find((t) => t.id === selectedId) ?? null;
 
   async function getTopics() {
     try {
       const response = await axios.get<Topic[]>('/api/admin/topics');
       setTopics(response.data);
     } catch (err) {
-      console.error(err);
+      setError(getErrorMessage(err));
+    } finally {
+      setTopicsLoaded(true);
     }
   }
 
   useEffect(() => {
     getTopics();
   }, []);
+
+  function selectTopic(id: string) {
+    setSearchParams({ topic: id });
+  }
 
   function handleUpdated(updated: Topic) {
     setTopics((prev) => prev.map((t) => (t.id === updated.id ? updated : t)).sort(byName));
@@ -37,6 +49,7 @@ export function Panel() {
     try {
       const response = await axios.post<{ message: string; topic: Topic }>("/api/admin/topics", { name });
       setTopics((prev) => [...prev, response.data.topic].sort(byName));
+      selectTopic(response.data.topic.id);
       setName("");
       setError(null);
     } catch (err) {
@@ -47,7 +60,7 @@ export function Panel() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl px-6 py-8">
       <header className="mb-8 flex items-center justify-between border-b border-slate-800 pb-4">
         <h1 className="text-xl font-bold tracking-wide text-slate-50">ADMIN PANEL</h1>
         <Link
@@ -57,43 +70,42 @@ export function Panel() {
         </Link>
       </header>
 
-      {error && (
-        <p
-          role="alert"
-          className="mb-6 rounded-lg border border-red-500/40 bg-red-950/60 px-4 py-3 text-sm text-red-200"
-        >
-          {error}
-        </p>
-      )}
-
-      <div className="grid gap-6 md:grid-cols-[1fr_18rem]">
-        <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20">
+      <div className="grid grid-cols-[20rem_1fr] items-start gap-6">
+        <section className="sticky top-6 rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20">
           <div className="mb-4 flex items-baseline justify-between">
             <h2 className="text-lg font-semibold text-slate-100">Topics</h2>
             <span className="text-xs text-slate-400">{topics.length} total</span>
           </div>
 
+          {error && (
+            <p
+              role="alert"
+              className="mb-4 rounded-lg border border-red-500/40 bg-red-950/60 px-3 py-2 text-sm text-red-200"
+            >
+              {error}
+            </p>
+          )}
+
           {topics.length === 0 ? (
             <p className="rounded-lg border border-dashed border-slate-700 px-4 py-8 text-center text-sm text-slate-400">No topics</p>
           ) : (
-            <ul className="flex max-h-112 flex-col gap-2 overflow-y-auto pr-1">
+            <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto pr-1">
               {topics.map((topic) => (
                 <TopicRow
                   key={topic.id}
                   topic={topic}
+                  selected={topic.id === selectedId}
+                  onSelect={() => selectTopic(topic.id)}
                   onUpdated={handleUpdated}
                   onError={setError}
                 />
               ))}
             </ul>
           )}
-        </section>
 
-        <section className="order-first self-start rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20 md:order-0">
-          <h2 className="mb-4 text-lg font-semibold text-slate-100">Add topic</h2>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3 border-t border-slate-800 pt-5">
             <Input
-              label="Topic name"
+              label="New topic"
               id="name"
               type="text"
               required
@@ -109,6 +121,16 @@ export function Panel() {
               Add topic
             </button>
           </form>
+        </section>
+
+        <section>
+          {selectedTopic ? (
+            <QuestionList key={selectedTopic.id} topic={selectedTopic} />
+          ) : topicsLoaded && (
+            <p className="rounded-xl border border-dashed border-slate-700 px-4 py-16 text-center text-sm text-slate-400">
+              Select a topic to see its questions
+            </p>
+          )}
         </section>
       </div>
     </div>

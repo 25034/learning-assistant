@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Eye, EyeOff, PenSquare, Trash2, X } from "lucide-react";
 import { IconButton } from "./IconButton";
+import { InactiveBadge } from "./InactiveBadge";
 import { getErrorMessage } from "./getErrorMessage";
 import axios from "axios";
 
@@ -12,6 +13,8 @@ export interface Topic {
 
 interface TopicRowProps {
   topic: Topic;
+  selected: boolean;
+  onSelect: () => void;
   onUpdated: (topic: Topic) => void;
   onError: (message: string | null) => void;
 }
@@ -26,7 +29,7 @@ export async function patchTopic(id: string, changes: TopicChanges): Promise<Top
   return response.data.topic;
 }
 
-export function TopicRow({ topic, onUpdated, onError }: TopicRowProps) {
+export function TopicRow({ topic, selected, onSelect, onUpdated, onError }: TopicRowProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(topic.name);
   const [busy, setBusy] = useState(false);
@@ -70,8 +73,16 @@ export function TopicRow({ topic, onUpdated, onError }: TopicRowProps) {
     }
   }
 
+  const rowColors = selected
+    ? "border-sky-500/50 bg-sky-500/10"
+    : "border-slate-700/60 bg-slate-800/60 hover:border-slate-600";
+
+  const nameColors = selected
+    ? "font-medium text-sky-300"
+    : topic.is_active ? "text-slate-200" : "text-slate-500";
+
   return (
-    <li className="flex items-center justify-between gap-3 rounded-lg border border-slate-700/60 bg-slate-800/60 px-3 py-2 transition-colors hover:border-slate-600">
+    <li className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 transition-colors ${rowColors}`}>
       {isEditing ? (
         <>
           <input
@@ -100,14 +111,19 @@ export function TopicRow({ topic, onUpdated, onError }: TopicRowProps) {
         </>
       ) : (
         <>
-          <span className={`min-w-0 truncate ${topic.is_active ? "text-slate-200" : "text-slate-500"}`}>
+          <button
+            type="button"
+            onClick={onSelect}
+            aria-current={selected ? "true" : undefined}
+            className={`min-w-0 flex-1 cursor-pointer truncate rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${nameColors}`}
+          >
             {topic.name}
-          </span>
+          </button>
 
           <div className="flex shrink-0 items-center gap-1">
             {!topic.is_active && (
-              <span className="mr-1 rounded-full bg-slate-700/60 px-2 py-0.5 text-xs font-medium text-slate-300 ring-1 ring-slate-600 ring-inset">
-                inactive
+              <span className="mr-1">
+                <InactiveBadge />
               </span>
             )}
 
