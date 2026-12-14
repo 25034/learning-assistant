@@ -139,9 +139,9 @@ export function TopicRow({ topic, selected, onSelect, onUpdated, onError }: Topi
               <PenSquare size={16} />
             </IconButton>
 
-            <IconButton label={`Delete ${topic.name}`} danger disabled={busy}>
-              <Trash2 size={16} />
-            </IconButton>
+            {/* <IconButton label={`Delete ${topic.name}`} danger disabled={busy}> */}
+            {/*   <Trash2 size={16} /> */}
+            {/* </IconButton> */}
           </div>
         </>
       )}
