@@ -1,5 +1,5 @@
 import { pool } from "../config/db.ts"
-import type { TopicUpdate } from "../types/adminSchema.ts";
+import type { QuestionUpdate, TopicUpdate } from "../types/adminSchema.ts";
 import { HttpError } from "../utils/HttpError.ts";
 
 export interface Topic {
@@ -8,7 +8,16 @@ export interface Topic {
   is_active: boolean;
 }
 
-export async function listTopics(): Promise<Topic[] | null> {
+export interface Question {
+  id: string;
+  topic_id: string;
+  prompt: string;
+  explanation: string;
+  difficulty: number;
+  is_active: boolean;
+}
+
+export async function getTopics(): Promise<Topic[]> {
   const result = await pool.query<Topic>(
     'SELECT id, name, is_active FROM topics ORDER BY name'
   );
@@ -74,14 +83,46 @@ export async function updateTopic(
   return topic;
 }
 
+export async function getQuestions(): Promise<Question[]> {
+  const result = await pool.query<Question>(
+    'SELECT id, prompt, explanation, difficulty, is_active FROM questions',
+    []
+  );
 
+  return result.rows;
+}
 
+export async function createQuestion(
+  topic_id: string,
+  prompt: string,
+  explanation: string,
+  difficulty: number,
+): Promise<Question> {
+  const validTopic = await pool.query(
+    'SELECT id FROM topics WHERE id = $1',
+    [topic_id]
+  );
 
+  if (validTopic.rows.length !== 1) {
+    throw new HttpError(404, 'Topic not found')
+  }
 
+  const result = await pool.query<Question>(
+    'INSERT INTO questions (topic_id, prompt, explanation, difficulty) VALUES ($1, $2, $3, $4) RETURNING topic_id, id, prompt, explanation, difficulty',
+    [topic_id, prompt, explanation, difficulty]
+  );
 
+  const question = result.rows[0];
+  if (!question) {
+    throw new Error('Failed to create question');
+  }
 
+  return question;
+}
 
+export async function updateQuestion(
+  id: string,
+  changes: QuestionUpdate
+): Promise<Question> {
 
-
-
-
+}
