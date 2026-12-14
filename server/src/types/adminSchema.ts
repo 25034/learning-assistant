@@ -1,7 +1,18 @@
-import z from "zod";
+import { z } from "zod";
+
+const idString = z.string().regex(/^\d+$/, "Invalid id");
+
+export const idParamsSchema = z.object({
+  id: idString,
+});
+
+export const topicIdParamsSchema = z.object({
+  topicId: idString,
+});
 
 export const createTopicSchema = z.object({
   name: z.string()
+    .trim()
     .min(1)
     .max(64)
 });
@@ -23,30 +34,54 @@ export const updateTopicSchema = z.object({
 
 export type TopicUpdate = z.infer<typeof updateTopicSchema>;
 
+const optionInputSchema = z.object({
+  label: z.string()
+    .trim()
+    .min(1)
+    .max(200),
+  is_correct: z.boolean()
+});
+
 export const createQuestionSchema = z.object({
   prompt: z.string()
+    .trim()
     .min(1)
-    .max(128),
+    .max(500),
   explanation: z.string()
+    .trim()
     .min(1)
-    .max(128),
+    .max(1000)
+    .optional(),
   difficulty: z.number()
+    .int()
     .min(1)
-    .max(5)
+    .max(5),
+  options: z.array(optionInputSchema)
+    .min(2)
+    .max(6)
+    .refine((options) => options.filter((o) => o.is_correct).length === 1, {
+      message: "Exactly one option must be correct",
+    })
+    .refine((options) => new Set(options.map((o) => o.label)).size === options.length, {
+      message: "Option labels must be unique",
+    })
 });
 
 export type QuestionInput = z.infer<typeof createQuestionSchema>;
 
 export const updateQuestionSchema = z.object({
   prompt: z.string()
+    .trim()
     .min(1)
-    .max(128)
+    .max(500)
     .optional(),
   explanation: z.string()
+    .trim()
     .min(1)
-    .max(128)
+    .max(1000)
     .optional(),
   difficulty: z.number()
+    .int()
     .min(1)
     .max(5)
     .optional(),
