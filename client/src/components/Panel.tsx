@@ -2,7 +2,7 @@ import axios from "axios";
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Input } from "./Input";
-import { getErrorMessage } from "./getErrorMessage";
+import { getErrorMessage } from "../getErrorMessage";
 import { TopicRow, type Topic } from "./TopicRow";
 import { QuestionList } from "./QuestionList";
 

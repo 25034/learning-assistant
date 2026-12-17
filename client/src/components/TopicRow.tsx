@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Eye, EyeOff, PenSquare, Trash2, X } from "lucide-react";
 import { IconButton } from "./IconButton";
 import { InactiveBadge } from "./InactiveBadge";
-import { getErrorMessage } from "./getErrorMessage";
+import { getErrorMessage } from "../getErrorMessage";
 import axios from "axios";
 
 export interface Topic {

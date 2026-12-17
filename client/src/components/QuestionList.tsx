@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
-import { getErrorMessage } from "./getErrorMessage";
+import { getErrorMessage } from "../getErrorMessage";
 import { InactiveBadge } from "./InactiveBadge";
 import { QuestionForm } from "./QuestionForm";
 import { QuestionCard, type Question } from "./QuestionCard";

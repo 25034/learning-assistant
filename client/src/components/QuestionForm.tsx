@@ -3,7 +3,7 @@ import { useState, type SubmitEvent } from "react";
 import { Plus, X } from "lucide-react";
 import { IconButton } from "./IconButton";
 import { inputClassName } from "./Input";
-import { getErrorMessage, getFieldErrors, type FieldErrors } from "./getErrorMessage";
+import { getErrorMessage, getFieldErrors, type FieldErrors } from "../getErrorMessage";
 import type { Question } from "./QuestionCard";
 
 const MIN_OPTIONS = 2;

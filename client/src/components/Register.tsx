@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Input } from "./Input";
 import { useAuth } from "./AuthContext";
-import { getErrorMessage } from "./getErrorMessage";
+import { getErrorMessage } from "../getErrorMessage";
 import { Link } from "react-router";
 
 export function Register() {
